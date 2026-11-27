@@ -63,14 +63,14 @@ DbSqlExport::DbSqlExport(QWidget* parent)
 
 		});
 
-	importMenu->addAction("&Console Administrator", this, &DbSqlExport::importConsoleAdministratorFunc);////////////////////////////////////
+	importMenu->addAction("&Console Administrator", this, &DbSqlExport::importConsoleAdministratorFunc);
 
 	ui.importDbButton->setMenu(importMenu);
 
-	connect(importClass, SIGNAL(status(QString)), this, SLOT(processWriteInDb(QString))); // делаем реконект к БД после каждого сохранения настроек.
-	connect(importTreeCLass, SIGNAL(status(QString, QString)), this, SLOT(processWriteInDbTreeObject(QString, QString))); // делаем реконект к БД после каждого сохранения настроек.
-	connect(importTreeCLass, SIGNAL(importReferenceSignal(QString, QString)), this, SLOT(processWriteReferenceInDb(QString, QString))); // делаем реконект к БД после каждого сохранения настроек.
-	connect(importConsoleObject, SIGNAL(status(QString)), this, SLOT(processWriteInConsoleAdministrator(QString))); // делаем реконект к БД после каждого сохранения настроек.
+	connect(importClass, SIGNAL(status(QString)), this, SLOT(processWriteInDb(QString))); // импорт в центр экспорта/импорта
+	connect(importTreeCLass, SIGNAL(status(QString, QString)), this, SLOT(processWriteInDbTreeObject(QString, QString))); // создание дерева в редакторе
+	connect(importTreeCLass, SIGNAL(importReferenceSignal(QString, QString)), this, SLOT(processWriteReferenceInDb(QString, QString))); // создание ссылок в редакторе
+	connect(importConsoleObject, SIGNAL(status(QString)), this, SLOT(processWriteInConsoleAdministrator(QString))); // импорт в консоль
 
 	sBar = new QStatusBar();
 	QMainWindow::setStatusBar(sBar);
@@ -1064,6 +1064,8 @@ void DbSqlExport::processWriteInDb(QString any)
 
 	int valueProgressBar = 1;
 
+	temporaryProgressBarPtr->setRange(0, bufferForSerialIdOrGuid.length());
+
 	importClass->printMessage("Count of import object was = " + QString::number(bufferForSerialIdOrGuid.length()));
 
 
@@ -1072,18 +1074,22 @@ void DbSqlExport::processWriteInDb(QString any)
 		queryString = "select ID_MeterInfo from MeterInfo where SN = '" + val.first + "'"; // запрашиваем первичный ID по номеру прибора
 		query.exec(queryString);
 		query.next();
+
 		if (query.isNull(0)) // запись согласно запросу не найдена
 		{
 			errorQuery += val.first + "\n";
+			continue;
 		}
+
 		QString iD = query.value(0).toString();
 
 		queryString = "select ID_Point from MeterMountHist where ID_MeterInfo = '" + iD + "'"; // получаем ID из счётчика
 		query.exec(queryString);
 		query.next();
+
 		QString secondiD = query.value(0).toString();
 
-		queryString = "insert into NDIETable(ID_Format, NodeType, Name, Code, ID_Rec, ID_Parent) Values(34, 4, 'Счетчик СПОДЭС-D №" + val.first + "', '" + val.second + "', (select ID_DIE from NDIETable where Name = '" + any + "'), (select ID_DIE from NDIETable where ID_Parent = (select ID_DIE from NDIETable where Name = '" + any + "') and NodeType = 3))";
+		queryString = "insert into NDIETable(ID_Format, NodeType, Name, Code, ID_Rec, ID_Parent) Values(34, 4, '" + val.first + "', '" + val.second + "', (select ID_DIE from NDIETable where Name = '" + any + "'), (select ID_DIE from NDIETable where ID_Parent = (select ID_DIE from NDIETable where Name = '" + any + "') and NodeType = 3))";
 		query.exec(queryString);
 
 		queryString = "insert into NDIEParams(ID_DIE, ID_DIEPrmType, Value, IntVal) values((select TOP 1 ID_DIE from NDIETable ORDER BY ID_DIE DESC), 61, " + secondiD + ", " + secondiD + ")";
@@ -1098,8 +1104,15 @@ void DbSqlExport::processWriteInDb(QString any)
 		queryString = "insert into NDIETable(ID_Format, NodeType, Name, Code, ID_Rec, ID_Parent, ID_PP) Values(34, 2, 'Активная энергия, прием', '01', (select ID_DIE from NDIETable where Name = '" + any + "'), (select TOP 1 ID_DIE from NDIETable ORDER BY ID_DIE DESC), " + IdParams + ")";
 		query.exec(queryString);
 
-		temporaryProgressBarPtr->setValue(valueProgressBar);
 		valueProgressBar++;
+
+		qDebug() << "Progress: " << valueProgressBar << " / " << bufferForSerialIdOrGuid.length();
+
+		if (valueProgressBar % 10 == 0)
+		{
+			temporaryProgressBarPtr->setValue(valueProgressBar);
+			QApplication::processEvents();
+		}
 	}
 
 	temporaryProgressBarPtr->hide();
@@ -1852,8 +1865,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 	for (auto& val : bufferForSerialIdOrGuid)
 	{
-		qDebug() << "\n\n" << QString::number(valueProgressBar) + "/" + QString::number(bufferForSerialIdOrGuid.length()) << "\n\n";
-
 		// Создаём запись в консоли
 
 		if (any == "M2M-1" || any == "M2M-3")
@@ -2614,8 +2625,15 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 		query.bindValue(":name", val.first);
 		query.exec();
 
-		temporaryProgressBarPtr->setValue(valueProgressBar);
 		valueProgressBar++;
+
+		qDebug() << "\n\n" << "Progress: " << valueProgressBar << " / " << bufferForSerialIdOrGuid.length() << "\n\n";
+
+		if (valueProgressBar % 10 == 0)
+		{
+			temporaryProgressBarPtr->setValue(valueProgressBar);
+			QApplication::processEvents();
+		}
 	}
 
 	temporaryProgressBarPtr->hide();
