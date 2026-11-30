@@ -1933,7 +1933,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			else if (any == "МИР С-05")
 				query.bindValue(":idForType", 574);
 		}
-		else if (any == "ПСЧ-4ТМ.05М")
+		else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК")
 		{
 			query.prepare(R"(INSERT INTO USD
         (ID_Scanner, Name, NumUSD, TypeCommun, Speed, TypeUSD, ShortLen, MainLen,
@@ -2298,7 +2298,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 		// Каналы с параметрами сети для трехфазных счётчиков
 
-		if (any == "M2M-3" || any == "МИР С-04" || any == "МИР С-07")
+		if (any == "M2M-3" || any == "МИР С-04" || any == "МИР С-07" || any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК")
 		{
 			guidRandom = RandomGenerateID(); //I 1
 
