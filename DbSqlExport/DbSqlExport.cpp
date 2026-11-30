@@ -975,7 +975,7 @@ void DbSqlExport::import80020()
 					}
 				}
 
-				if (iDlString.length() > 40)
+				if (iDlString.length() > 80)
 				{
 					iDlString = "";
 					qDebug() << "Incorrect length for ID in row #" << row << ". Id will equal void.";
@@ -1262,7 +1262,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 	QPointer<QProgressBar> temporaryProgressBarPtr(importTreeCLass->getPtrProgressBar());
 
 	temporaryProgressBarPtr->setValue(0);
-	temporaryProgressBarPtr->setMaximum(bufferForSerialIdOrGuid.length());
+	temporaryProgressBarPtr->setRange(0, bufferForSerialIdOrGuid.length());
 	temporaryProgressBarPtr->show();
 
 	int counterOfIterations = 0;
@@ -1373,7 +1373,15 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 
 			counterOfIterations++;
 
-			temporaryProgressBarPtr->setValue(temporaryProgressBarPtr->value() + 1);
+			//temporaryProgressBarPtr->setValue(temporaryProgressBarPtr->value() + 1);
+
+			qDebug() << "Progress: " << counterOfIterations << " / " << bufferForSerialIdOrGuid.length();
+
+			if (counterOfIterations % 10 == 0)
+			{
+				temporaryProgressBarPtr->setValue(counterOfIterations);
+				QApplication::processEvents();
+			}
 		}
 	}
 
@@ -1438,7 +1446,15 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 
 			counterOfIterations++;
 
-			temporaryProgressBarPtr->setValue(temporaryProgressBarPtr->value() + 1);
+			//temporaryProgressBarPtr->setValue(temporaryProgressBarPtr->value() + 1);
+
+			qDebug() << "Progress: " << counterOfIterations << " / " << bufferForSerialIdOrGuid.length();
+
+			if (counterOfIterations % 10 == 0)
+			{
+				temporaryProgressBarPtr->setValue(counterOfIterations);
+				QApplication::processEvents();
+			}
 		}
 	}
 
@@ -1483,7 +1499,15 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 				query.exec(queryString);
 			}
 
-			temporaryProgressBarPtr->setValue(temporaryProgressBarPtr->value() + 1);
+			//temporaryProgressBarPtr->setValue(temporaryProgressBarPtr->value() + 1);
+
+			qDebug() << "Progress: " << counterOfIterations << " / " << bufferForSerialIdOrGuid.length();
+
+			if (counterOfIterations % 10 == 0)
+			{
+				temporaryProgressBarPtr->setValue(counterOfIterations);
+				QApplication::processEvents();
+			}
 		}
 	}
 
@@ -2625,9 +2649,9 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 		query.bindValue(":name", val.first);
 		query.exec();
 
-		valueProgressBar++;
-
 		qDebug() << "\n\n" << "Progress: " << valueProgressBar << " / " << bufferForSerialIdOrGuid.length() << "\n\n";
+
+		valueProgressBar++;
 
 		if (valueProgressBar % 10 == 0)
 		{
