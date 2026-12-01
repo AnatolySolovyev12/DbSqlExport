@@ -975,7 +975,7 @@ void DbSqlExport::import80020()
 					}
 				}
 
-				if (iDlString.length() > 80)
+				if (iDlString.length() > 150)
 				{
 					iDlString = "";
 					qDebug() << "Incorrect length for ID in row #" << row << ". Id will equal void.";
@@ -1141,7 +1141,7 @@ void DbSqlExport::importTreeObjectBirth()
 
 		int countOfMaket = query.value(0).toInt();
 
-		qDebug() << countOfMaket;
+		qDebug() << "Count object for main tree: " << countOfMaket;
 
 		queryString = "SELECT ID_Point, PointName, ID_Parent, Point_Type FROM Points where Point_Type != '21' and Point_Type != '145' and Point_Type != '10' and Point_Type != '81'  and Point_Type != '43' and Point_Type != '255' and Point_Type != '49' order by ID_Parent"; // Запрашиваем список макетов
 
@@ -1498,6 +1498,8 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 				queryString = "insert into Point_TariffCategory values(1, (SELECT ID_Point FROM Points  where PointName like '%" + val.first + "'), '1990 - 01 - 01 00:00 : 00.000', '2050 - 01 - 01 00 : 00 : 00.000')";
 				query.exec(queryString);
 			}
+
+			counterOfIterations++;
 
 			//temporaryProgressBarPtr->setValue(temporaryProgressBarPtr->value() + 1);
 
