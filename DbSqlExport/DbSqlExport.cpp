@@ -1935,7 +1935,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			else if (any == "МИР С-05")
 				query.bindValue(":idForType", 574);
 		}
-		else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК")
+		else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М")
 		{
 			query.prepare(R"(INSERT INTO USD
         (ID_Scanner, Name, NumUSD, TypeCommun, Speed, TypeUSD, ShortLen, MainLen,
