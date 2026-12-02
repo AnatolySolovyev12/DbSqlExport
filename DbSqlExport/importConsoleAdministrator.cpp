@@ -25,6 +25,11 @@ void importConsoleAdministrator::setTypeMeters()
 	ui.listWidget->addItem(u8"ПСЧ-4ТМ.05");
 	ui.listWidget->addItem(u8"ПСЧ-4ТМ.05М");
 	ui.listWidget->addItem(u8"ПСЧ-4ТМ.05МК");
+
+	ui.listWidget->addItem(u8"СЭТ-4ТМ.02");
+	ui.listWidget->addItem(u8"СЭТ-4ТМ.02М");
+	ui.listWidget->addItem(u8"СЭТ-4ТМ.03");
+	ui.listWidget->addItem(u8"СЭТ-4ТМ.03М");
 }
 
 
