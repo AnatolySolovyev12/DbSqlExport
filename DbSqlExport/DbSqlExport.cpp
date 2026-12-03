@@ -1901,7 +1901,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
          Parity, Time_Bias, SuppressEcho, LenLink, LenASDU, LenObjAdr, LenReason,
          Regim, TypeProt, Flow, TariffExc, ID_Type, ID_TypeCommun)
         VALUES
-        (3, :name, 16, 'Raw TCP   ', 9600, :type, 3, 30, 15000, 1000, '?8;43?;1', '?8;43?;12)>789 !', :ipPort,
+        (3, :name, 16, 'Raw TCP   ', 9600, :type, 3, 30, 15000, 3000, '?8;43?;1', '?8;43?;12)>789 !', :ipPort,
          0, 8, 1, 0, 0, 0, 1, 2, 3, 2, 0, 0, 0, 0, :idForType, 8))");
 
 			query.bindValue(":type", bufferHouseStreet[valueProgressBar].first);
@@ -1921,7 +1921,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
          Parity, Time_Bias, LenLink, LenASDU, LenObjAdr, LenReason,
          Regim, TypeProt, Flow, TariffExc, ID_Type, ID_TypeCommun)
         VALUES
-        (3, :name, 16383, 'Raw TCP   ', 9600, :type, 3, 30, 15000, 300, '?8;43?;1', :ipPort,
+        (3, :name, 16383, 'Raw TCP   ', 9600, :type, 3, 30, 15000, 3000, '?8;43?;1', :ipPort,
          0, 8, 1, 0, 0, 1, 2, 3, 2, 0, 0, 0, 0, :idForType, 8))");
 
 			query.bindValue(":type", any);
@@ -1935,7 +1935,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			else if (any == "МИР С-05")
 				query.bindValue(":idForType", 574);
 		}
-		else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М")
+		else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03")
 		{
 			query.prepare(R"(INSERT INTO USD
         (ID_Scanner, Name, NumUSD, TypeCommun, Speed, TypeUSD, ShortLen, MainLen,
@@ -1943,7 +1943,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
          Parity, Time_Bias, LenLink, LenASDU, LenObjAdr, LenReason,
          Regim, TypeProt, Flow, TariffExc, ID_Type, ID_TypeCommun)
         VALUES
-        (3, :name, :serial, 'Raw TCP   ', 9600, :type, 3, 30, 15000, 300, :ipPort,
+        (3, :name, :serial, 'Raw TCP   ', 9600, :type, 3, 30, 15000, 3000, :ipPort,
          0, 8, 1, 0, 0, 1, 2, 3, 2, 0, 0, 0, 0, :idForType, 8))");
 
 			query.bindValue(":type", any);
@@ -1965,6 +1965,8 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 				query.bindValue(":idForType", 38);
 			else if (any == "СЭТ-4ТМ.03М")
 				query.bindValue(":idForType", 179);
+			else if (any == "МИР С-03")
+				query.bindValue(":idForType", 572);
 		}
 		else
 		{
@@ -1994,12 +1996,18 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			NeedTimeCurr, NeedInfo, NeedPQ, 
             ProtocolMask, WaitMask, RecNum, ID_ValueType, ID_Units)
 			VALUES((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), 'Активная энергия прямого направления', 'B', 1,
-				0, 4, 4, 1,
+				0, 4, :needDay, 1,
 			    0, 0, 0, 
                 1, 1, 0,
 				143, 64, :guid, 29, 61)
 )");
 		query.bindValue(":guid", guidRandom);
+
+		if(any == "МИР С-03")
+			query.bindValue(":needDay", 0);
+		else
+			query.bindValue(":needDay", 4);
+
 		query.exec();
 
 		query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel), 'Активная энергия прямого направления', 0))");
@@ -2019,12 +2027,18 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			NeedTimeCurr, NeedInfo, NeedPQ, ProtocolMask,
 			WaitMask, RecNum, ID_ValueType, ID_Units)
 			VALUES((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), 'Активная энергия обратного направления', 'B', 2,
-				0, 1, 1, 1,
+				0, 1, :needDay, 1,
 				0, 0, 0,
                 1, 1, 0,
 				143, 64, :guid, 29, 61)
 )");
 		query.bindValue(":guid", guidRandom);
+
+		if (any == "МИР С-03")
+			query.bindValue(":needDay", 0);
+		else
+			query.bindValue(":needDay", 4);
+
 		query.exec();
 
 		query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel), 'Активная энергия обратного направления', 0))");
@@ -2044,12 +2058,18 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			NeedTimeCurr, NeedInfo, NeedPQ, ProtocolMask,
 			WaitMask, RecNum, ID_ValueType, ID_Units)
 			VALUES((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), 'Реактивная энергия прямого направления', 'B', 3,
-				0, 1, 1, 1,
+				0, 1, :needDay, 1,
 			    0, 0, 0, 
                 1, 1, 0,
 				143, 64, :guid, 30, 95)
 )");
 		query.bindValue(":guid", guidRandom);
+
+		if (any == "МИР С-03")
+			query.bindValue(":needDay", 0);
+		else
+			query.bindValue(":needDay", 4);
+
 		query.exec();
 
 		query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel), 'Реактивная энергия прямого направления', 0))");
@@ -2069,12 +2089,18 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			NeedTimeCurr, NeedInfo, NeedPQ, ProtocolMask,
 			WaitMask, RecNum, ID_ValueType, ID_Units)
 			VALUES((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), 'Реактивная энергия обратного направления', 'B', 4,
-				0, 1, 1, 1,
+				0, 1, :needDay, 1,
 			    0, 0, 0, 
                 1, 1, 0, 
                 143, 64, :guid, 30, 95)
 )");
 		query.bindValue(":guid", guidRandom);
+
+		if (any == "МИР С-03")
+			query.bindValue(":needDay", 0);
+		else
+			query.bindValue(":needDay", 4);
+
 		query.exec();
 
 		query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel), 'Реактивная энергия обратного направления', 0))");
@@ -2097,11 +2123,17 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			WaitMask, RecNum, ID_ValueType, ID_Units)
 			VALUES((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), 'Журнал событий электросчетчика', 'J', 1,
 				0, 0, 0, 0,
-			    0, 1, 0,
-                0, 0, 0, 143, 
+			    0, 0, 0,
+                0, :needJournalEvent, 0, 143, 
                 64, :guid, 0, 0)
 )");
 		query.bindValue(":guid", guidRandom);
+
+		if (any == "МИР С-03") // Энергосфера плохо тянет журналы у МИР С-03, поэтому для данного типа мы по умолчанию создаём канал но не выставляем приоритеты. 
+			query.bindValue(":needJournalEvent", 0);
+		else
+			query.bindValue(":needJournalEvent", 1);
+
 		query.exec();
 
 		query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel), 'Журнал событий электросчетчика', 0))");
@@ -2126,8 +2158,8 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			WaitMask, RecNum, ID_ValueType, ID_Units)
 			VALUES((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), 'Журнал ПКЭ', 'J', 2,
 				0, 0, 0, 0,
-			    0, 1, 0,
-                0, 0, 0, 143, 
+			    0, 0, 0,
+                0, 1, 0, 143, 
                 64, :guid, 0, 0)
 )");
 			query.bindValue(":guid", guidRandom);
@@ -2308,7 +2340,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 		// Каналы с параметрами сети для трехфазных счётчиков
 
-		if (any == "M2M-3" || any == "МИР С-04" || any == "МИР С-07" || any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М")
+		if (any == "M2M-3" || any == "МИР С-04" || any == "МИР С-07" || any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03")
 		{
 			guidRandom = RandomGenerateID(); //I 1
 
@@ -2328,10 +2360,10 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 1);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 3);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 18);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 18);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
-			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
+			else if (any == "МИР С-03" || any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
 			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 46);
 
 			query.exec();
@@ -2362,10 +2394,10 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 2);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 4);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 19);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 19);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
-			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
+			else if (any == "МИР С-04" || any == "МИР С-07" || any == "МИР С-03") query.bindValue(":units", 45);
 			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 46);
 
 			query.exec();
@@ -2396,10 +2428,10 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 3);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 5);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 20);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 20);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
-			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
+			else if (any == "МИР С-04" || any == "МИР С-07" || any == "МИР С-03") query.bindValue(":units", 45);
 			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 46);
 
 			query.exec();
@@ -2430,14 +2462,14 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 4);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 6);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 15);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 15);
 
 			if (any == "M2M-3" || any == "МИР С-04" || any == "МИР С-07" || any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М") query.bindValue(":valueType", 11);
-			else if (any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 10);
+			else if (any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 10);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 42);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":units", 42);
 
 			query.exec();
 
@@ -2467,14 +2499,14 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 5);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 7);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 16);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 16);
 
 			if (any == "M2M-3" || any == "МИР С-04" || any == "МИР С-07" || any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М") query.bindValue(":valueType", 11);
-			else if (any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 10);
+			else if (any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 10);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 42);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":units", 42);
 
 			query.exec();
 
@@ -2504,14 +2536,14 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 6);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 8);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 17);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 17);
 
 			if (any == "M2M-3" || any == "МИР С-04" || any == "МИР С-07" || any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М") query.bindValue(":valueType", 11);
-			else if (any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 10);
+			else if (any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 10);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 42);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":units", 42);
 
 			query.exec();
 
@@ -2541,15 +2573,15 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 11);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 21);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 21);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 21);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 0);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":units", 0);
 
 			if (any == "M2M-3") query.bindValue(":valueType", 11);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 0);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 0);
 
 			query.exec();
 
@@ -2579,15 +2611,15 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 12);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 22);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 22);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 22);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 0);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":units", 0);
 
 			if (any == "M2M-3") query.bindValue(":valueType", 11);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 0);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 0);
 
 			query.exec();
 
@@ -2617,15 +2649,15 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 13);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 23);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 23);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 23);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 0);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":units", 0);
 
 			if (any == "M2M-3") query.bindValue(":valueType", 11);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 0);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 0);
 
 			query.exec();
 
@@ -2655,15 +2687,15 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 
 			if (any == "M2M-3") query.bindValue(":chan", 14);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":chan", 24);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":chan", 24);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":chan", 24);
 
 			if (any == "M2M-3") query.bindValue(":units", 45);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 0);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":units", 0);
 
 			if (any == "M2M-3") query.bindValue(":valueType", 11);
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
-			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 0);
+			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 0);
 
 			query.exec();
 
@@ -2675,7 +2707,9 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			query.bindValue(":serialName", tempString);
 			query.exec();
 
-			if (any == "M2M-3" || any == "МИР С-04" || any == "МИР С-07")
+			// Важно учесть что не у всех счётчиков есть межфазное напряжение в каналах
+
+			if (any == "M2M-3" || any == "МИР С-04" || any == "МИР С-07" || any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М")
 			{
 				guidRandom = RandomGenerateID(); //U 1-2
 
@@ -2808,6 +2842,8 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 1151, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
 		else if (any == "M2M-3")
 			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 1152, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
+		else if (any == "МИР С-03")
+			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 572, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
 		else if (any == "МИР С-04")
 			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 573, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
 		else if (any == "МИР С-05")

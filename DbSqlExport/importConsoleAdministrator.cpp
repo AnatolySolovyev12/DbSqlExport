@@ -19,6 +19,7 @@ void importConsoleAdministrator::setTypeMeters()
 {
 	ui.listWidget->addItem(u8"M2M-1");
 	ui.listWidget->addItem(u8"M2M-3");
+	ui.listWidget->addItem(u8"МИР С-03");
 	ui.listWidget->addItem(u8"МИР С-04");
 	ui.listWidget->addItem(u8"МИР С-05");
 	ui.listWidget->addItem(u8"МИР С-07");
