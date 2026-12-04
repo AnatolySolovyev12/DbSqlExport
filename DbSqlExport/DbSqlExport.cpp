@@ -49,7 +49,7 @@ DbSqlExport::DbSqlExport(QWidget* parent)
 
 	importMenu = new QMenu(ui.importDbButton);
 
-	importMenu->addAction("&80020*", [this]() {
+	importMenu->addAction("&80020 and 80020*", [this]() {
 
 		importBool80020 = true;
 		import80020();
@@ -1026,14 +1026,14 @@ void DbSqlExport::importClassBirth80020()
 
 	if (myParamForSmtp->odbc == "DBEN" || myParamForSmtp->odbc == "DBEG" || myParamForSmtp->odbc == "DBEY")
 	{
-		queryString = "select count(*) from NDIETable where NodeType = 0 and ID_Format = 34"; // Запрашиваем список макетов
+		queryString = "select count(*) from NDIETable where NodeType = 0 and ID_Format = 34 OR NodeType = 0 and ID_Format = 5"; // Запрашиваем список макетов
 
 		query.exec(queryString);
 		query.next();
 
 		int countOfMaket = query.value(0).toInt();
 
-		queryString = "select Name from NDIETable where NodeType = 0 and ID_Format = 34"; // Запрашиваем список макетов
+		queryString = "select Name from NDIETable where NodeType = 0 and ID_Format = 34 OR NodeType = 0 and ID_Format = 5"; // Запрашиваем список макетов
 
 		query.exec(queryString);
 
@@ -1104,9 +1104,9 @@ void DbSqlExport::processWriteInDb(QString any)
 		queryString = "insert into NDIETable(ID_Format, NodeType, Name, Code, ID_Rec, ID_Parent, ID_PP) Values(34, 2, 'Активная энергия, прием', '01', (select ID_DIE from NDIETable where Name = '" + any + "'), (select TOP 1 ID_DIE from NDIETable ORDER BY ID_DIE DESC), " + IdParams + ")";
 		query.exec(queryString);
 
-		valueProgressBar++;
-
 		qDebug() << "Progress: " << valueProgressBar << " / " << bufferForSerialIdOrGuid.length();
+
+		valueProgressBar++;
 
 		if (valueProgressBar % 10 == 0)
 		{
