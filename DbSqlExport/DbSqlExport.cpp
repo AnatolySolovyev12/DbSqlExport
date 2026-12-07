@@ -2026,7 +2026,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 		query.bindValue(":serialName", guidRandom);
 		query.exec();
 
-		if (any != "МАЯК-301АРТ" || any != "ПСЧ-3АРТ.07(Д)")
+		if (any != "МАЯК-301АРТ")
 		{
 			qDebug() << "\n\n" << "Add data in Channels_Main table A-" << "\n";
 
@@ -2046,7 +2046,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 )");
 			query.bindValue(":guid", guidRandom);
 
-			if (any == "МИР С-03")
+			if (any == "МИР С-03" || any == "ПСЧ-3АРТ.07(Д)")
 				query.bindValue(":needDay", 0);
 			else
 				query.bindValue(":needDay", 4);
@@ -2100,7 +2100,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 		query.bindValue(":serialName", guidRandom);
 		query.exec();
 
-		if (any != "МАЯК-301АРТ" || any != "ПСЧ-3АРТ.07(Д)")
+		if (any != "МАЯК-301АРТ" && any != "ПСЧ-3АРТ.07(Д)")
 		{
 			qDebug() << "\n\n" << "Add data in Channels_Main table R-" << "\n";
 
@@ -2594,7 +2594,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any)
 			query.bindValue(":serialName", tempString);
 			query.exec();
 
-			if (any != "МАЯК-301АРТ" || any != "ПСЧ-3АРТ.07(Д)")
+			if (any != "МАЯК-301АРТ" && any != "ПСЧ-3АРТ.07(Д)")
 			{
 				qDebug() << "\n\n" << "Add data in Channels_Main table cos" << "\n";
 
