@@ -1892,7 +1892,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 	{
 		// Создаём запись в консоли
 
-		qDebug() << "\n" << "Add data in USD table" << "\n";
+		qDebug() << "\n" << "Add data in USD table " << val.first << "\n";
 
 		if (any == "M2M-1" || any == "M2M-3")
 		{
@@ -2040,19 +2040,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			qDebug() << "GUID:" << guidRandom;
 		}
 
-		/*
-		qDebug() << "\n\n" << "Add data in ChannelsAsEventSources first A+" << "\n";
-
-		query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Активная энергия прямого направления', 0))");
-		query.exec();
-
-		qDebug() << "\n\n" << "Add data in ChannelsAsEventSources second A+" << "\n";
-
-		tempString = val.first + "\\Активная энергия прямого направления";
-		query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-		query.bindValue(":serialName", tempString);
-		query.exec();
-		*/
 		if (any != "МАЯК-301АРТ")
 		{
 			qDebug() << "\n" << "Add data in Channels_Main table A-" << "\n";
@@ -2086,14 +2073,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << query.lastError().nativeErrorCode();
 				qDebug() << "GUID:" << guidRandom;
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Активная энергия обратного направления', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Активная энергия обратного направления";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 		}
 
 		if (any != "ПСЧ-3АРТ.07(Д)")
@@ -2134,16 +2113,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << query.lastError().nativeErrorCode();
 				qDebug() << "GUID:" << guidRandom;
 			}
-			
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Реактивная энергия прямого направления', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Реактивная энергия прямого направления";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();
-			*/
 
 			if (any != "МАЯК-301АРТ")
 			{
@@ -2178,16 +2147,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 					qDebug() << query.lastError().nativeErrorCode();
 					qDebug() << "GUID:" << guidRandom;
 				}
-				
-				/*
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Реактивная энергия обратного направления', 0))");
-				query.exec();
-
-				tempString = (any + " " + val.first) + "\\Реактивная энергия обратного направления";
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-				query.bindValue(":serialName", tempString);
-				query.exec();*/
-
 			}
 		}
 
@@ -2224,15 +2183,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			qDebug() << query.lastError().nativeErrorCode();
 			qDebug() << "GUID:" << guidRandom;
 		}
-		/*
-		query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Журнал событий электросчетчика', 0))");
-		query.exec();
 
-		tempString = (any + " " + val.first) + "\\Журнал событий электросчетчика";
-		query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-		query.bindValue(":serialName", tempString);
-		query.exec();
-		*/
 		// Журнал ПКЭ для где это актуально
 
 		if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М")
@@ -2261,14 +2212,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << query.lastError().nativeErrorCode();
 				qDebug() << "GUID:" << guidRandom;
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Журнал ПКЭ', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Журнал ПКЭ";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 		}
 
 		// Каналы с реле для тех где это актуально (и не только)
@@ -2312,30 +2255,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << query.lastError().nativeErrorCode();
 				qDebug() << "GUID:" << guidRandom;
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, :paramName, 0))");
-
-			if (any == "M2M-1" || any == "M2M-3" || any == "МИР С-05")
-			{
-				query.bindValue(":chan", 1);
-				query.bindValue(":paramName", "Состояние реле нагрузки");
-			}
-			else if (any == "МИР С-04")
-			{
-				query.bindValue(":chan", 2);
-				query.bindValue(":paramName", "Состояние 3 - х фазного реле");
-			}
-
-			query.exec();
-
-			if (any == "M2M-1" || any == "M2M-3" || any == "МИР С-05")
-				tempString = (any + " " + val.first) + "\\Состояние реле нагрузки";
-			else if (any == "МИР С-04")
-				tempString = (any + " " + val.first) + "\\Состояние 3 - х фазного реле";
-
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 
 			guidRandom = RandomGenerateID(); //Управление реле
 
@@ -2361,30 +2280,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << query.lastError().nativeErrorCode();
 				qDebug() << "GUID:" << guidRandom;
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, :paramName, 0))");
-
-			if (any == "M2M-1" || any == "M2M-3" || any == "МИР С-05")
-			{
-				query.bindValue(":chan", 1);
-				query.bindValue(":paramName", "Управление реле нагрузки");
-			}
-			else if (any == "МИР С-04")
-			{
-				query.bindValue(":chan", 2);
-				query.bindValue(":paramName", "Управление 3 - х фазным реле");
-			}
-
-			query.exec();
-
-			if (any == "M2M-1" || any == "M2M-3" || any == "МИР С-05")
-				tempString = (any + " " + val.first) + "\\Управление реле нагрузки";
-			else if (any == "МИР С-04")
-				tempString = (any + " " + val.first) + "\\Управление 3 - х фазным реле";
-
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 		}
 
 		// Каналы с параметрами сети для однофазных счётчиков
@@ -2421,14 +2316,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << query.lastError().nativeErrorCode();
 				qDebug() << "GUID:" << guidRandom;
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Ток', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Ток";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 
 			guidRandom = RandomGenerateID(); //U
 
@@ -2458,14 +2345,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << query.lastError().nativeErrorCode();
 				qDebug() << "GUID:" << guidRandom;
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Напряжение', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Напряжение";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 		}
 
 		// Каналы с параметрами сети для трехфазных счётчиков
@@ -2510,15 +2389,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << "units:" << query.boundValue(":units");
 			}
 
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Ток по фазе 1', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Ток по фазе 1";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
-
 			qDebug() << "\n" << "Add data in Channels_Main table I 2" << "\n";
 
 			guidRandom = RandomGenerateID(); //I 2
@@ -2556,14 +2426,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << "chan:" << query.boundValue(":chan");
 				qDebug() << "units:" << query.boundValue(":units");
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Ток по фазе 2', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Ток по фазе 2";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 
 			qDebug() << "\n" << "Add data in Channels_Main table I 3" << "\n";
 
@@ -2602,14 +2464,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << "chan:" << query.boundValue(":chan");
 				qDebug() << "units:" << query.boundValue(":units");
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Ток по фазе 3', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Ток по фазе 3";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 
 			qDebug() << "\n" << "Add data in Channels_Main table U 1" << "\n";
 
@@ -2651,14 +2505,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << "chan:" << query.boundValue(":chan");
 				qDebug() << "units:" << query.boundValue(":units");
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Напряжение по фазе 1', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Напряжение по фазе 1";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 
 			qDebug() << "\n" << "Add data in Channels_Main table U 2" << "\n";
 
@@ -2700,14 +2546,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << "chan:" << query.boundValue(":chan");
 				qDebug() << "units:" << query.boundValue(":units");
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Напряжение по фазе 2', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Напряжение по фазе 2";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 
 			qDebug() << "\n" << "Add data in Channels_Main table U 3" << "\n";
 
@@ -2749,14 +2587,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				qDebug() << "chan:" << query.boundValue(":chan");
 				qDebug() << "units:" << query.boundValue(":units");
 			}
-			/*
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Напряжение', 0))");
-			query.exec();
-
-			tempString = (any + " " + val.first) + "\\Напряжение по фазе 3";
-			query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-			query.bindValue(":serialName", tempString);
-			query.exec();*/
 
 			if (any != "МАЯК-301АРТ" && any != "ПСЧ-3АРТ.07(Д)")
 			{
@@ -2800,14 +2630,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 					qDebug() << "chan:" << query.boundValue(":chan");
 					qDebug() << "units:" << query.boundValue(":units");
 				}
-				/*
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Cos(ф) по сумме фаз', 'G', 0))");
-				query.exec();
-
-				tempString = (any + " " + val.first) + "\\Cos(ф) по сумме фаз";
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-				query.bindValue(":serialName", tempString);
-				query.exec();*/
 
 				guidRandom = RandomGenerateID(); //cos 1
 
@@ -2847,14 +2669,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 					qDebug() << "chan:" << query.boundValue(":chan");
 					qDebug() << "units:" << query.boundValue(":units");
 				}
-				/*
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Cos(ф) по фазе 1', 0))");
-				query.exec();
-
-				tempString = (any + " " + val.first) + "\\Cos(ф) по фазе 1";
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-				query.bindValue(":serialName", tempString);
-				query.exec();*/
 
 				guidRandom = RandomGenerateID(); //cos 2
 
@@ -2894,14 +2708,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 					qDebug() << "chan:" << query.boundValue(":chan");
 					qDebug() << "units:" << query.boundValue(":units");
 				}
-				/*
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Cos(ф) по фазе 2', 0))");
-				query.exec();
-
-				tempString = (any + " " + val.first) + "\\Cos(ф) по фазе 2";
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-				query.bindValue(":serialName", tempString);
-				query.exec();*/
 
 				guidRandom = RandomGenerateID(); //cos 3
 
@@ -2941,14 +2747,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 					qDebug() << "chan:" << query.boundValue(":chan");
 					qDebug() << "units:" << query.boundValue(":units");
 				}
-				/*
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Cos(ф) по фазе 3', 0))");
-				query.exec();
-
-				tempString = (any + " " + val.first) + "\\Cos(ф) по фазе 3";
-				query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-				query.bindValue(":serialName", tempString);
-				query.exec();*/
 
 				// Важно учесть что не у всех счётчиков есть межфазное напряжение в каналах
 
@@ -2994,14 +2792,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 						qDebug() << "chan:" << query.boundValue(":chan");
 						qDebug() << "units:" << query.boundValue(":units");
 					}
-					/*
-					query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Напряжение между фазами 1-2', 0))");
-					query.exec();
-
-					tempString = (any + " " + val.first) + "\\Напряжение между фазами 1-2";
-					query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-					query.bindValue(":serialName", tempString);
-					query.exec();*/
 
 					guidRandom = RandomGenerateID(); //U 2-3
 
@@ -3041,14 +2831,6 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 						qDebug() << "chan:" << query.boundValue(":chan");
 						qDebug() << "units:" << query.boundValue(":units");
 					}
-					/*
-					query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Напряжение между фазами 2-3', 0))");
-					query.exec();
-
-					tempString = (any + " " + val.first) + "\\Напряжение между фазами 2-3";
-					query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-					query.bindValue(":serialName", tempString);
-					query.exec();*/
 
 					guidRandom = RandomGenerateID(); //U 3-1
 
@@ -3088,66 +2870,10 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 						qDebug() << "chan:" << query.boundValue(":chan");
 						qDebug() << "units:" << query.boundValue(":units");
 					}
-					/*
-					query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES ((SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC) + 1, 'Напряжение между фазами 3-1', 0))");
-					query.exec();
-
-					tempString = val.first + "\\Напряжение между фазами 3-1";
-					query.prepare(R"(INSERT INTO ChannelsAsEventSources (ID_Channel, ExtName, NameKind) VALUES( (SELECT TOP (1) ID_Channel FROM ChannelsAsEventSources order by ID_Channel DESC), :serialName, 1))");
-					query.bindValue(":serialName", tempString);
-					query.exec();*/
 				}
 			}
 		}
-		/*
-		qDebug() << "\n\n" << "Add data in CRQModule / USDMaxModule / Modules" << "\n";
-
 		
-		// Каналы для CRQ и каких то модулей
-
-		query.prepare(R"(INSERT INTO CRQModule (ID_CRQModule, ID_Module) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1))");
-		query.exec();
-
-		query.prepare(R"(INSERT INTO USDMaxModule (ID_USPD, MaxModule) VALUES((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), 0))");
-		query.exec();
-
-		// Канал для еще одних каких то модулей
-
-		if (any == "M2M-1")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 1151, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "M2M-3")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 1152, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "МИР С-03")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 572, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "МИР С-04")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 573, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "МИР С-05")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 574, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "МИР С-07")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 575, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "ПСЧ-4ТМ.05")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 81, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "ПСЧ-4ТМ.05М")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 170, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "ПСЧ-4ТМ.05МК")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 176, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-
-		else if (any == "СЭТ-4ТМ.02")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 2, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "СЭТ-4ТМ.02М")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 178, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "СЭТ-4ТМ.03")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 38, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "СЭТ-4ТМ.03М")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 179, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "МАЯК-301АРТ")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 255, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-		else if (any == "ПСЧ-3АРТ.07(Д)")
-			query.prepare(R"(INSERT INTO Modules (ID_Module, ID_Type, ID_USPD, ModuleName) VALUES(((SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC) - 1), 419, (SELECT TOP(1) ID_USPD FROM USD order by ID_USPD DESC), :name))");
-
-		query.bindValue(":name", val.first);
-		query.exec();
-		*/
 		qDebug() << "\n\n" << "Progress: " << valueProgressBar + 1 << " / " << bufferForSerialIdOrGuid.length() << "\n\n";
 
 		valueProgressBar++;
