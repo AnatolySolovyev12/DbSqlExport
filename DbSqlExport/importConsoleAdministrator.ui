@@ -73,6 +73,19 @@
      <number>24</number>
     </property>
    </widget>
+   <widget class="QCheckBox" name="comBox">
+    <property name="geometry">
+     <rect>
+      <x>30</x>
+      <y>430</y>
+      <width>141</width>
+      <height>20</height>
+     </rect>
+    </property>
+    <property name="text">
+     <string>ALL connection is CSD</string>
+    </property>
+   </widget>
   </widget>
   <widget class="QMenuBar" name="menuBar">
    <property name="geometry">

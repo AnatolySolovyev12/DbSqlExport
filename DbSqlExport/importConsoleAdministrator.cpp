@@ -41,7 +41,8 @@ void importConsoleAdministrator::generateSignalForImport()
 	ui.progressBar->setValue(0);
 	ui.progressBar->show();
 	ui.importButton->hide();
-	emit status(ui.listWidget->currentItem()->text());
+	bool tempBoolCSD = ui.comBox->isChecked();
+	emit status(ui.listWidget->currentItem()->text(), tempBoolCSD);
 	QTimer::singleShot(5000, [this]() {ui.importButton->show(); });
 }
 

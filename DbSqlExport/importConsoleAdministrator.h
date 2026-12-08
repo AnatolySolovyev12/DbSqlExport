@@ -21,7 +21,7 @@ public:
 	void clearTextEdit();
 
 signals:
-	void status(const QString&);
+	void status(const QString&, bool);
 
 
 private:

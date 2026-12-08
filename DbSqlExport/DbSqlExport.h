@@ -63,7 +63,7 @@ private slots:
     void statusBarRefreshAfterSignal(QString any);
     void importConsoleAdministratorFunc();
     void importClassBirthConsoleAdministrator();
-    void processWriteInConsoleAdministrator(QString any);
+    void processWriteInConsoleAdministrator(QString any, bool boolCSD);
     QString genFourSign();
     QString RandomGenerateID();
     int getRandomNumber(int min, int max);
