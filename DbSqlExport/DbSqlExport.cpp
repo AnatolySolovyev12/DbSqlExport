@@ -996,6 +996,17 @@ void DbSqlExport::import80020()
 
 					bufferHouseStreet.push_back(qMakePair(house, street));
 				}
+
+				if (countColsDonor > 4)
+				{
+					cell.reset(sheetDonor->querySubObject("Cells(int,int)", row, 5)); // так указываем с какой ячейкой работать
+					QString object = cell->property("Value").toString().trimmed();
+
+					cell.reset(sheetDonor->querySubObject("Cells(int,int)", row, 6)); // так указываем с какой ячейкой работать
+					QString zone = cell->property("Value").toString().trimmed();
+
+					bufferZoneObject.push_back(qMakePair(object, zone));
+				}
 			}
 		}
 
@@ -1130,11 +1141,9 @@ void DbSqlExport::importTreeObjectBirth()
 
 	if (myParamForSmtp->odbc == "DBEN" || myParamForSmtp->odbc == "DBEG" || myParamForSmtp->odbc == "DBEY")
 	{
-		QTreeWidget* temporaryTreeWidgetPtr = importTreeCLass->returnWidget();
-
 		temporaryTreeWidgetPtr->clear();
 
-		queryString = "SELECT count(*) FROM Points where Point_Type != '21' and Point_Type != '145' and Point_Type != '10' and Point_Type != '81' and Point_Type != '43' and Point_Type != '255' and Point_Type != '49'"; // Запрашиваем список макетов
+		queryString = "SELECT count(*) FROM Points WHERE Point_Type != '21' and Point_Type != '81'"; // Запрашиваем общее количество объектов дерева которые будут выведены в дереве
 
 		query.exec(queryString);
 		query.next();
@@ -1143,7 +1152,7 @@ void DbSqlExport::importTreeObjectBirth()
 
 		qDebug() << "Count object for main tree: " << countOfMaket;
 
-		queryString = "SELECT ID_Point, PointName, ID_Parent, Point_Type FROM Points where Point_Type != '21' and Point_Type != '145' and Point_Type != '10' and Point_Type != '81'  and Point_Type != '43' and Point_Type != '255' and Point_Type != '49' order by ID_Parent"; // Запрашиваем список макетов
+		queryString = "SELECT ID_Point, PointName, ID_Parent, Point_Type FROM Points WHERE Point_Type != '21' and Point_Type != '81' ORDER by ID_Parent"; // Запрашиваем свод всех объектов с их параметрами
 
 		query.exec(queryString);
 
@@ -1184,19 +1193,78 @@ void DbSqlExport::importTreeObjectBirth()
 			any->setText(1, query.value(0).toString());
 			any->setText(2, query.value(3).toString());
 
+			/*
+			1 - Объект учета
+			2 - Структурное подразделение
+			5 - ПС
+			7 - РУ
+			8 - СШ
+			10 - Фидер
+			21 - Счётчик
+			43 - Пользовательская расчётная схема
+			49 - Новые макеты DataImpex
+			81 - ТТ
+			141 - Населенный пункт
+			143 - Улица
+			144 - Дом
+			145 - Помещение
+			151 - Район
+			255 - Ссылка
+			*/
+
+			if (any->text(2) == "1")
+			{
+				any->setBackground(0, QColor(65, 111, 245, 255));
+			}
+
+			if (any->text(2) == "2")
+			{
+				any->setBackground(0, QColor(187, 206, 217, 255));
+			}
+
+			if (any->text(2) == "151")
+			{
+				any->setBackground(0, QColor(94, 255, 105, 255));
+			}
+
+			if (any->text(2) == "145")
+			{
+				any->setBackground(0, QColor(159, 242, 244, 255));
+			}
+
 			if (any->text(2) == "144")
 			{
-				any->setBackground(0, QColor(120, 228, 171, 255));
+				any->setBackground(0, QColor(21, 204, 242, 255));
 			}
 
 			if (any->text(2) == "143")
 			{
-				any->setBackground(0, QColor(243, 255, 63, 255));
+				any->setBackground(0, QColor(3, 152, 201, 255));
 			}
 
 			if (any->text(2) == "141")
 			{
-				any->setBackground(0, QColor(241, 116, 116, 255));
+				any->setBackground(0, QColor(19, 167, 7, 255));
+			}
+
+			if (any->text(2) == "5")
+			{
+				any->setBackground(0, QColor(249, 211, 0, 255));
+			}
+
+			if (any->text(2) == "7")
+			{
+				any->setBackground(0, QColor(255, 240, 157, 255));
+			}
+
+			if (any->text(2) == "8")
+			{
+				any->setBackground(0, QColor(169, 224, 196, 255));
+			}
+
+			if (any->text(2) == "10")
+			{
+				any->setBackground(0, QColor(17, 227, 33, 255));
 			}
 		}
 
@@ -1268,7 +1336,11 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 	int counterOfIterations = 0;
 	int houseId;
 	int streetId;
+	int objectId;
+	int zoneId;
 
+	int createZone = 0;
+	int createObject = 0;
 	int createStreet = 0;
 	int createHouse = 0;
 	int createRoom = 0;
@@ -1289,9 +1361,187 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 		nameTypeObject = "House";
 		break;
 	}
+	case(2): {
+		nameTypeObject = "Structure object";
+		break;
+	}
 	}
 
 	importTreeCLass->printMessage("Count of import object was = " + QString::number(bufferForSerialIdOrGuid.length()) + ". Object imported into: " + nameTypeObject);
+
+	if (idAny == QString::number(2))
+	{
+		for (auto& val : bufferZoneObject)
+		{
+			std::cout << "\nCheck ZONE: " << QString(val.second).toStdString() << " - (parent) -  " << QString(any).toStdString();
+
+			queryString = "select ID_Point from Points where PointName = '" + val.second + "' and ID_Parent = " + any;
+			query.exec(queryString);
+			query.next();
+
+			if (query.isNull(0)) // запись согласно запросу не найдена
+			{
+				std::cout << "\nZONE: " << QString(val.second).toStdString() << " IS CREATE";
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.second + "', " + any + ", 151)";
+				query.exec(queryString);
+				queryString = "select ID_Point from Points where PointName = '" + val.second + "' and ID_Parent = " + any + " AND Point_Type = 151";
+				query.exec(queryString);
+				query.next();
+				zoneId = query.value(0).toInt();
+				createZone++;
+			}
+			else
+			{
+				std::cout << "\nZONE: " + QString(val.second).toStdString() + " IS CHECKED";
+				zoneId = query.value(0).toInt();
+			}
+
+			std::cout << "\nCheck OBJECT: " << QString(val.first).toStdString() << " - (parent) -  " << QString(QString::number(zoneId)).toStdString();
+
+			queryString = "select ID_Point from Points where PointName = '" + val.first + "' and ID_Parent = " + QString::number(zoneId);
+			query.exec(queryString);
+			query.next();
+
+			if (query.isNull(0)) // запись согласно запросу не найдена
+			{
+				std::cout << "\nOBJECT: " << QString(val.first).toStdString() << " IS CREATE";
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.first + "', " + QString::number(zoneId) + ", 5)";
+				query.exec(queryString);
+				queryString = "select ID_Point from Points where PointName = '" + val.first + "' and ID_Parent = " + QString::number(zoneId) + " AND Point_Type = 5";
+				query.exec(queryString);
+				query.next();
+				objectId = query.value(0).toInt();
+				createObject++;
+			}
+			else
+			{
+				std::cout << "\nOBJECT: " << QString(val.first).toStdString() << " IS CHECKED";
+				objectId = query.value(0).toInt();
+			}
+
+			/*
+1 - Объект учета
+2 - Структурное подразделение
+5 - ПС
+7 - РУ
+8 - СШ
+10 - Фидер
+21 - Счётчик
+43 - Пользовательская расчётная схема
+49 - Новые макеты DataImpex
+81 - ТТ
+141 - Населенный пункт
+143 - Улица
+144 - Дом
+145 - Помещение
+151 - Район
+255 - Ссылка
+*/
+
+			std::cout << "\nCheck CLASS: " << QString(bufferHouseStreet[counterOfIterations].second).toStdString() << " - (parent) -  " << QString(QString::number(objectId)).toStdString();
+
+			queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].second + "' and ID_Parent = " + QString::number(objectId);
+			query.exec(queryString);
+			query.next();
+
+			if (query.isNull(0)) // запись согласно запросу не найдена
+			{
+				std::cout << "\nCLASS: " << QString(bufferHouseStreet[counterOfIterations].second).toStdString() << " IS CREATE";
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferHouseStreet[counterOfIterations].second + "', " + QString::number(objectId) + ", 7)";
+				query.exec(queryString);
+				queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].second + "' and ID_Parent = " + QString::number(objectId) + " AND Point_Type = 7";
+				query.exec(queryString);
+				query.next();
+				streetId = query.value(0).toInt();
+				createStreet++;
+			}
+			else
+			{
+				std::cout << "\nCLASS: " << QString(bufferHouseStreet[counterOfIterations].second).toStdString() << " IS CHECKED";
+				streetId = query.value(0).toInt();
+			}
+
+			std::cout << "\nCheck SECTION: " << QString(bufferHouseStreet[counterOfIterations].first).toStdString() << " - (parent) -  " << QString(QString::number(streetId)).toStdString();
+
+			queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].first + "' and ID_Parent = " + QString::number(streetId);
+			query.exec(queryString);
+			query.next();
+
+			if (query.isNull(0)) // запись согласно запросу не найдена
+			{
+				qDebug() << "SECTION: " + bufferHouseStreet[counterOfIterations].first + " IS CREATE";
+
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferHouseStreet[counterOfIterations].first + "', " + QString::number(streetId) + ", 8)";
+				query.exec(queryString);
+				queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].first + "' and ID_Parent = " + QString::number(streetId);
+				query.exec(queryString);
+				query.next();
+				houseId = query.value(0).toInt();
+				createHouse++;
+			}
+			else
+			{
+				qDebug() << "SECTION: " + bufferHouseStreet[counterOfIterations].first + " IS CHECKED";
+				houseId = query.value(0).toInt();
+			}
+
+
+
+			std::cout << "\nCheck FIDER: " << QString(bufferForSerialIdOrGuid[counterOfIterations].first).toStdString() << " - (parent) -  " << QString(QString::number(houseId)).toStdString();
+
+			queryString = "select ID_Point from Points where PointName = '" + bufferForSerialIdOrGuid[counterOfIterations].second + "' and ID_Parent = " + QString::number(houseId);
+			query.exec(queryString);
+			query.next();
+
+			if (!query.isNull(0)) // запись согласно запросу найдена
+			{
+				qDebug() << "FIDER: " + bufferForSerialIdOrGuid[counterOfIterations].first + " IS CHECKED" << "\n\n";
+
+				idObjectWasFind = query.value(0).toInt();
+				queryString = "update Points set ID_Parent = " + QString::number(idObjectWasFind) + " where PointName like '%" + bufferForSerialIdOrGuid[counterOfIterations].first + "%'";
+				query.exec(queryString);
+
+				if (query.numRowsAffected() == 0)
+				{
+					errorQuery += bufferForSerialIdOrGuid[counterOfIterations].first + "\n";
+				}
+			}
+			else
+			{
+				qDebug() << "FIDER: " + bufferForSerialIdOrGuid[counterOfIterations].first + " IS CREATE" << "\n\n";
+
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 10)";
+				query.exec(queryString);
+				createRoom++;
+
+				queryString = "update Points set ID_Parent = (SELECT TOP (1) ID_Point FROM Points  order by ID_Point DESC) where PointName like '%" + bufferForSerialIdOrGuid[counterOfIterations].first + "%'";
+				query.exec(queryString);
+
+				if (query.numRowsAffected() == 0)
+				{
+					errorQuery += bufferForSerialIdOrGuid[counterOfIterations].first + "\n";
+				}
+			}
+
+			if (importTreeCLass->getPtrCheckBoxTariff().data()->isChecked())
+			{
+				queryString = "insert into Point_TariffCategory values(1, (SELECT ID_Point FROM Points  where PointName like '%" + bufferForSerialIdOrGuid[counterOfIterations].first + "'), '1990 - 01 - 01 00:00 : 00.000', '2050 - 01 - 01 00 : 00 : 00.000')";
+				query.exec(queryString);
+			}
+
+			counterOfIterations++;
+
+			qDebug() << "Progress: " << counterOfIterations << " / " << bufferForSerialIdOrGuid.length();
+
+			if (counterOfIterations % 10 == 0)
+			{
+				temporaryProgressBarPtr->setValue(counterOfIterations);
+				QApplication::processEvents();
+			}
+		}
+	}
+
+
 
 	if (idAny == QString::number(141))
 	{
@@ -1513,7 +1763,11 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 		}
 	}
 
-	importTreeCLass->printMessage("Streets was added =  " + QString::number(createStreet) + "\nHouses was added =  " + QString::number(createHouse) + "\nRooms was added =  " + QString::number(createRoom));
+	if(any != "2")
+		importTreeCLass->printMessage("Streets was added =  " + QString::number(createStreet) + "\nHouses was added =  " + QString::number(createHouse) + "\nRooms was added =  " + QString::number(createRoom));
+	else
+		importTreeCLass->printMessage("Zones was added = " + QString::number(createZone) + "\Object was added = " + QString::number(createObject) + "\Class was added =  " + QString::number(createStreet) + "\Sections was added =  " + QString::number(createHouse) + "\Fiders was added =  " + QString::number(createRoom));
+
 
 	importTreeCLass->printMessage("Device not found in DataBase: \n" + errorQuery);
 
@@ -1949,7 +2203,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 
 			query.bindValue(":type", any);
 			query.bindValue(":serial", bufferHouseStreet[valueProgressBar].first);
-			
+
 			if (boolCSD)
 			{
 				query.bindValue(":com", 1); // COM может отличаться. Не знаю отчего зависит. Видимо ModemPOOL занимает свободный. 
@@ -1966,7 +2220,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			}
 
 			query.bindValue(":name", (any + " " + val.first));
-			
+
 
 			if (any == "ПСЧ-4ТМ.05")
 				query.bindValue(":idForType", 81);
@@ -2205,7 +2459,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
                 64, :guid, 0, 0)
 )");
 			query.bindValue(":guid", guidRandom);
-			
+
 			if (!query.exec())
 			{
 				qDebug() << "J 2 failed";
@@ -2273,8 +2527,8 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				143, 64, :guid, 0, 0)
 )");
 			query.bindValue(":guid", guidRandom);
-			
-			if (!query.exec()) 
+
+			if (!query.exec())
 			{
 				qDebug() << "L 1 failed";
 				qDebug() << query.lastError().databaseText();
@@ -2309,8 +2563,8 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			else if (any == "МИР С-05") query.bindValue(":chan", 3);
 
 			query.bindValue(":guid", guidRandom);
-			
-			if (!query.exec()) 
+
+			if (!query.exec())
 			{
 				qDebug() << "I failed";
 				qDebug() << query.lastError().databaseText();
@@ -2338,8 +2592,8 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			else if (any == "МИР С-05") query.bindValue(":chan", 4);
 
 			query.bindValue(":guid", guidRandom);
-			
-			if (!query.exec()) 
+
+			if (!query.exec())
 			{
 				qDebug() << "U failed";
 				qDebug() << query.lastError().databaseText();
@@ -2380,7 +2634,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			else if (any == "МИР С-03" || any == "МИР С-04" || any == "МИР С-07" || any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.07(Д)" || any == "ПСЧ-3АРТ.09") query.bindValue(":units", 45);
 			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 46);
 
-			if (!query.exec()) 
+			if (!query.exec())
 			{
 				qDebug() << "I 1 failed";
 				qDebug() << query.lastError().databaseText();
@@ -2418,7 +2672,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			else if (any == "МИР С-03" || any == "МИР С-04" || any == "МИР С-07" || any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.07(Д)" || any == "ПСЧ-3АРТ.09") query.bindValue(":units", 45);
 			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 46);
 
-			if (!query.exec()) 
+			if (!query.exec())
 			{
 				qDebug() << "I 2 failed";
 				qDebug() << query.lastError().databaseText();
@@ -2456,7 +2710,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			else if (any == "МИР С-03" || any == "МИР С-04" || any == "МИР С-07" || any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.07(Д)" || any == "ПСЧ-3АРТ.09") query.bindValue(":units", 45);
 			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":units", 46);
 
-			if (!query.exec()) 
+			if (!query.exec())
 			{
 				qDebug() << "I 3 failed";
 				qDebug() << query.lastError().databaseText();
@@ -2497,7 +2751,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
 			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03" || any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.07(Д)" || any == "ПСЧ-3АРТ.09") query.bindValue(":units", 42);
 
-			if (!query.exec()) 
+			if (!query.exec())
 			{
 				qDebug() << "U 1 failed";
 				qDebug() << query.lastError().databaseText();
@@ -2538,7 +2792,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
 			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03" || any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.07(Д)" || any == "ПСЧ-3АРТ.09") query.bindValue(":units", 42);
 
-			if (!query.exec()) 
+			if (!query.exec())
 			{
 				qDebug() << "U 1 failed";
 				qDebug() << query.lastError().databaseText();
@@ -2579,7 +2833,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":units", 45);
 			else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03" || any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.07(Д)" || any == "ПСЧ-3АРТ.09") query.bindValue(":units", 42);
 
-			if (!query.exec()) 
+			if (!query.exec())
 			{
 				qDebug() << "U 1 failed";
 				qDebug() << query.lastError().databaseText();
@@ -2622,7 +2876,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
 				else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 0);
 
-				if (!query.exec()) 
+				if (!query.exec())
 				{
 					qDebug() << "COS SUMM failed";
 					qDebug() << query.lastError().databaseText();
@@ -2661,7 +2915,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
 				else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 0);
 
-				if (!query.exec()) 
+				if (!query.exec())
 				{
 					qDebug() << "COS 1 failed";
 					qDebug() << query.lastError().databaseText();
@@ -2700,7 +2954,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
 				else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 0);
 
-				if (!query.exec()) 
+				if (!query.exec())
 				{
 					qDebug() << "COS 2 failed";
 					qDebug() << query.lastError().databaseText();
@@ -2739,7 +2993,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
 				else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М" || any == "МИР С-03") query.bindValue(":valueType", 0);
 
-				if (!query.exec()) 
+				if (!query.exec())
 				{
 					qDebug() << "COS 3 failed";
 					qDebug() << query.lastError().databaseText();
@@ -2784,7 +3038,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 					else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
 					else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 10);
 
-					if (!query.exec()) 
+					if (!query.exec())
 					{
 						qDebug() << "U 1-2 failed";
 						qDebug() << query.lastError().databaseText();
@@ -2823,7 +3077,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 					else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
 					else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 10);
 
-					if (!query.exec()) 
+					if (!query.exec())
 					{
 						qDebug() << "U 2-3 failed";
 						qDebug() << query.lastError().databaseText();
@@ -2862,7 +3116,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 					else if (any == "МИР С-04" || any == "МИР С-07") query.bindValue(":valueType", 11);
 					else if (any == "ПСЧ-4ТМ.05" || any == "ПСЧ-4ТМ.05М" || any == "ПСЧ-4ТМ.05МК" || any == "СЭТ-4ТМ.02" || any == "СЭТ-4ТМ.02М" || any == "СЭТ-4ТМ.03" || any == "СЭТ-4ТМ.03М") query.bindValue(":valueType", 10);
 
-					if (!query.exec()) 
+					if (!query.exec())
 					{
 						qDebug() << "U 3-1 failed";
 						qDebug() << query.lastError().databaseText();
@@ -2875,7 +3129,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 				}
 			}
 		}
-		
+
 		qDebug() << "\n\n" << "Progress: " << valueProgressBar + 1 << " / " << bufferForSerialIdOrGuid.length() << "\n\n";
 
 		valueProgressBar++;

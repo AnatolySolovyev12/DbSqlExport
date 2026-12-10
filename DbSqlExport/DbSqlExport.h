@@ -13,6 +13,7 @@
 #include <qmenu.h>
 #include <objbase.h>
 #include <importConsoleAdministrator.h>
+#include <iostream>
 
 
 class DbSqlExport : public QMainWindow
@@ -100,6 +101,8 @@ private:
     QList<QPair<QString, QString>>bufferForSerialIdOrGuid;
 
     QList<QPair<QString, QString>>bufferHouseStreet;
+
+    QList<QPair<QString, QString>>bufferZoneObject;
 
     Import80020CLass* importClass = nullptr;
 
