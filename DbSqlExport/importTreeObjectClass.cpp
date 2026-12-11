@@ -10,7 +10,7 @@ importTreeObjectClass::importTreeObjectClass(QWidget* parent)
 	connect(ui.refImport, &QPushButton::clicked, this, &importTreeObjectClass::generateSignalForImportReference);
 
 	ui.progressBar->hide();
-	ui.checkBox->setChecked(true);
+	//ui.checkBox->setChecked(true);
 	ui.textEdit->setReadOnly(true);
 }
 
