@@ -1214,6 +1214,7 @@ void DbSqlExport::importTreeObjectBirth()
 			143 - Улица
 			144 - Дом
 			145 - Помещение
+			147 - РЭС (аналог Структурного подразделения)
 			151 - Район
 			255 - Ссылка
 			*/
@@ -1226,6 +1227,11 @@ void DbSqlExport::importTreeObjectBirth()
 			if (any->text(2) == "2")
 			{
 				any->setBackground(0, QColor(187, 206, 217, 255));
+			}
+
+			if (any->text(2) == "147")
+			{
+				any->setBackground(0, QColor(199, 198, 214, 255));
 			}
 
 			if (any->text(2) == "151")
@@ -1376,7 +1382,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 
 	importTreeCLass->printMessage("Count of import object was = " + QString::number(bufferForSerialIdOrGuid.length()) + ". Object imported into: " + nameTypeObject);
 
-	if (idAny == QString::number(2)) // 2 (СТруктурное подразделение)  для цепочки из 6 объектов где РАЙОН / Подстанция / РУ / СШ / ФИДЕР / СЧЁТЧИК
+	if (idAny == QString::number(2)) // 2 (Структурное подразделение)  для цепочки из 6 объектов где РАЙОН / Подстанция / РУ / СШ / ФИДЕР / СЧЁТЧИК
 	{
 		for (auto& val : bufferZoneObject)
 		{
@@ -1539,6 +1545,128 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 		}
 	}
 
+	if (idAny == QString::number(147)) // 147 (РЭС) - для цепочки из 5-и ообъектов где Район / Улица / Дом / Помещение
+	{
+		for (auto& val : bufferZoneObject)
+		{
+			if (counterOfIterations > bufferZoneObject.length())
+			{
+				qDebug() << "Error: counterOfIterations > bufferZoneObject.length()";
+
+				temporaryProgressBarPtr.data()->hide();
+				counterOfIterations = 0;
+				bufferForSerialIdOrGuid.clear();
+				bufferHouseStreet.clear();
+				bufferZoneObject.clear();
+
+				return;
+			}
+
+			queryString = "select ID_Point from Points where PointName = '" + val.first + "' and ID_Parent = " + any;
+			query.exec(queryString);
+			query.next();
+
+			if (query.isNull(0)) // запись согласно запросу не найдена
+			{
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.first + "', " + any + ", 151)";
+				query.exec(queryString);
+				queryString = "select ID_Point from Points where PointName = '" + val.first + "' and ID_Parent = " + any + " AND Point_Type = 151";
+				query.exec(queryString);
+				query.next();
+				objectId = query.value(0).toInt();
+				createObject++;
+			}
+			else
+			{
+				objectId = query.value(0).toInt();
+			}
+
+			queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].second + "' and ID_Parent = " + QString::number(objectId);
+			query.exec(queryString);
+			query.next();
+
+			if (query.isNull(0)) // запись согласно запросу не найдена
+			{
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferHouseStreet[counterOfIterations].second + "', " + QString::number(objectId) + ", 143)";
+				query.exec(queryString);
+				queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].second + "' and ID_Parent = " + any;
+				query.exec(queryString);
+				query.next();
+				streetId = query.value(0).toInt();
+				createStreet++;
+			}
+			else
+			{
+				streetId = query.value(0).toInt();
+			}
+
+			queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].first + "' and ID_Parent = " + QString::number(streetId);
+			query.exec(queryString);
+			query.next();
+
+			if (query.isNull(0)) // запись согласно запросу не найдена
+			{
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferHouseStreet[counterOfIterations].first + "', " + QString::number(streetId) + ", 144)";
+				query.exec(queryString);
+				queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].first + "' and ID_Parent = " + QString::number(streetId);
+				query.exec(queryString);
+				query.next();
+				houseId = query.value(0).toInt();
+				createHouse++;
+			}
+			else
+			{
+				houseId = query.value(0).toInt();
+			}
+
+			queryString = "select ID_Point from Points where PointName = '" + bufferForSerialIdOrGuid[counterOfIterations].second + "' and ID_Parent = " + QString::number(houseId);
+			query.exec(queryString);
+			query.next();
+
+			if (!query.isNull(0)) // запись согласно запросу найдена
+			{
+				idObjectWasFind = query.value(0).toInt();
+				queryString = "update Points set ID_Parent = " + QString::number(idObjectWasFind) + " where PointName like '%" + bufferForSerialIdOrGuid[counterOfIterations].first + "%'";
+				query.exec(queryString);
+
+				if (query.numRowsAffected() == 0)
+				{
+					errorQuery += bufferForSerialIdOrGuid[counterOfIterations].first + "\n";
+				}
+			}
+			else
+			{
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 145)"; // 145 - помещение 10 - фидер
+				query.exec(queryString);
+				createRoom++;
+
+				queryString = "update Points set ID_Parent = (SELECT TOP (1) ID_Point FROM Points  order by ID_Point DESC) where PointName like '%" + bufferForSerialIdOrGuid[counterOfIterations].first + "%'";
+				query.exec(queryString);
+
+				if (query.numRowsAffected() == 0)
+				{
+					errorQuery += bufferForSerialIdOrGuid[counterOfIterations].first + "\n";
+				}
+			}
+
+			if (importTreeCLass->getPtrCheckBoxTariff().data()->isChecked())
+			{
+				queryString = "insert into Point_TariffCategory values(1, (SELECT ID_Point FROM Points  where PointName like '%" + bufferForSerialIdOrGuid[counterOfIterations].first + "'), '1990 - 01 - 01 00:00 : 00.000', '2050 - 01 - 01 00 : 00 : 00.000')";
+				query.exec(queryString);
+			}
+
+			counterOfIterations++;
+
+			qDebug() << "Progress: " << counterOfIterations << " / " << bufferForSerialIdOrGuid.length();
+
+			if (counterOfIterations % 10 == 0)
+			{
+				temporaryProgressBarPtr->setValue(counterOfIterations);
+				QApplication::processEvents();
+			}
+		}
+	}
+
 	if (idAny == QString::number(141))
 	{
 		for (auto& val : bufferHouseStreet)
@@ -1598,7 +1726,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 			}
 			else
 			{
-				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 10)"; // 145 - помещение 10 - фидер
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 145)"; // 145 - помещение 10 - фидер
 				query.exec(queryString);
 				createRoom++;
 
@@ -1669,7 +1797,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 			}
 			else
 			{
-				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 145)";
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 145)"; // 145 - помещение 10 - фидер
 				query.exec(queryString);
 
 				queryString = "update Points set ID_Parent = (SELECT TOP (1) ID_Point FROM Points  order by ID_Point DESC) where PointName like '%" + bufferForSerialIdOrGuid[counterOfIterations].first + "%'";
@@ -1721,7 +1849,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 			}
 			else
 			{
-				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.second + "', " + any + ", 145)";
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.second + "', " + any + ", 145)"; // 145 - помещение 10 - фидер
 				query.exec(queryString);
 
 				queryString = "update Points set ID_Parent = (SELECT TOP (1) ID_Point FROM Points  order by ID_Point DESC) where PointName like '%" + val.first + "%'";
