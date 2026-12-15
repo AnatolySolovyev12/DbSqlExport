@@ -952,7 +952,7 @@ void DbSqlExport::import80020()
 					return;
 				}
 
-				if (serialString.length() < 5)
+				if (serialString.length() < 3)
 				{
 					qDebug() << "Incorrect length in row #" << row;
 					sBar->showMessage("Incorrect length in row #" + QString::number(row), 5000);
@@ -1143,7 +1143,7 @@ void DbSqlExport::importTreeObjectBirth()
 	{
 		temporaryTreeWidgetPtr->clear();
 
-		queryString = "SELECT count(*) FROM Points WHERE Point_Type != '21' and Point_Type != '81'"; // Запрашиваем общее количество объектов дерева которые будут выведены в дереве
+		queryString = "SELECT count(*) FROM Points WHERE Point_Type != '21' and Point_Type != '81' and Point_Type != '143' and Point_Type != '144' and Point_Type != '145' and Point_Type != '10' and Point_Type != '8'and Point_Type != '7' "; // Запрашиваем общее количество объектов дерева которые будут выведены в дереве
 
 		query.exec(queryString);
 		query.next();
@@ -1152,7 +1152,7 @@ void DbSqlExport::importTreeObjectBirth()
 
 		qDebug() << "Count object for main tree: " << countOfMaket;
 
-		queryString = "SELECT ID_Point, PointName, ID_Parent, Point_Type FROM Points WHERE Point_Type != '21' and Point_Type != '81' ORDER by ID_Parent"; // Запрашиваем свод всех объектов с их параметрами
+		queryString = "SELECT ID_Point, PointName, ID_Parent, Point_Type FROM Points WHERE Point_Type != '21' and Point_Type != '81' and Point_Type != '143' and Point_Type != '144' and Point_Type != '145' and Point_Type != '10' and Point_Type != '8'and Point_Type != '7' ORDER by ID_Parent"; // Запрашиваем свод всех объектов с их параметрами
 
 		query.exec(queryString);
 
@@ -1164,7 +1164,13 @@ void DbSqlExport::importTreeObjectBirth()
 
 		for (int valuesOfQuery = 0; valuesOfQuery < countOfMaket; valuesOfQuery++)
 		{
-			ui.generalProgressBar->setValue(valuesOfQuery);
+			std::cout << "\rProgress: " << valuesOfQuery << " / " << countOfMaket << std::flush;
+
+			if (valuesOfQuery % 10 == 0)
+			{
+				ui.generalProgressBar->setValue(valuesOfQuery);
+				QApplication::processEvents();
+			}
 
 			query.next();
 
@@ -1268,6 +1274,8 @@ void DbSqlExport::importTreeObjectBirth()
 			}
 		}
 
+		std::cout << std::endl; // Чтобы следующий вывод не затер прогресс в консоли
+
 		QList <QTreeWidgetItem*> myList = temporaryTreeWidgetPtr->findItems("Новые счетчики", Qt::MatchRecursive, 0);
 
 		for (auto& val : myList)
@@ -1368,10 +1376,22 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 
 	importTreeCLass->printMessage("Count of import object was = " + QString::number(bufferForSerialIdOrGuid.length()) + ". Object imported into: " + nameTypeObject);
 
-	if (idAny == QString::number(2))
+	if (idAny == QString::number(2)) // 2 (СТруктурное подразделение)  для цепочки из 6 объектов где РАЙОН / Подстанция / РУ / СШ / ФИДЕР / СЧЁТЧИК
 	{
 		for (auto& val : bufferZoneObject)
 		{
+			if (counterOfIterations > bufferZoneObject.length())
+			{
+				qDebug() << "Error: counterOfIterations > bufferZoneObject.length()";
+				
+				temporaryProgressBarPtr.data()->hide();
+				counterOfIterations = 0;
+				bufferForSerialIdOrGuid.clear();
+				bufferHouseStreet.clear();
+				bufferZoneObject.clear();
+				
+				return;
+			}
 			std::cout << "\nCheck ZONE: " << QString(val.second).toStdString() << " - (parent) -  " << QString(any).toStdString();
 
 			queryString = "select ID_Point from Points where PointName = '" + val.second + "' and ID_Parent = " + any;
@@ -1519,8 +1539,6 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 		}
 	}
 
-
-
 	if (idAny == QString::number(141))
 	{
 		for (auto& val : bufferHouseStreet)
@@ -1580,7 +1598,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 			}
 			else
 			{
-				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 145)";
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 10)"; // 145 - помещение 10 - фидер
 				query.exec(queryString);
 				createRoom++;
 
@@ -1682,7 +1700,6 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 		}
 	}
 
-
 	if (idAny == QString::number(144))
 	{
 		for (auto& val : bufferForSerialIdOrGuid)
@@ -1735,7 +1752,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 		}
 	}
 
-	if(idAny != "2")
+	if (idAny != "2")
 		importTreeCLass->printMessage("Streets was added =  " + QString::number(createStreet) + "\nHouses was added =  " + QString::number(createHouse) + "\nRooms was added =  " + QString::number(createRoom));
 	else
 		importTreeCLass->printMessage("Zones was added = " + QString::number(createZone) + "\nObject was added = " + QString::number(createObject) + "\nClass was added =  " + QString::number(createStreet) + "\nSections was added =  " + QString::number(createHouse) + "\nFiders was added =  " + QString::number(createRoom));
@@ -1743,6 +1760,11 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 	importTreeCLass->printMessage("Device not found in DataBase: \n" + errorQuery);
 
 	temporaryProgressBarPtr.data()->hide();
+
+	counterOfIterations = 0;
+	bufferForSerialIdOrGuid.clear();
+	bufferHouseStreet.clear();
+	bufferZoneObject.clear();
 }
 
 
