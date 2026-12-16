@@ -68,7 +68,7 @@ DbSqlExport::DbSqlExport(QWidget* parent)
 	ui.importDbButton->setMenu(importMenu);
 
 	connect(importClass, SIGNAL(status(QString)), this, SLOT(processWriteInDb(QString))); // импорт в центр экспорта/импорта
-	connect(importTreeCLass, SIGNAL(status(QString, QString)), this, SLOT(processWriteInDbTreeObject(QString, QString))); // создание дерева в редакторе
+	connect(importTreeCLass, SIGNAL(status(QString, QString, int)), this, SLOT(processWriteInDbTreeObject(QString, QString, int))); // создание дерева в редакторе
 	connect(importTreeCLass, SIGNAL(importReferenceSignal(QString, QString)), this, SLOT(processWriteReferenceInDb(QString, QString))); // создание ссылок в редакторе
 	connect(importConsoleObject, SIGNAL(status(QString, bool)), this, SLOT(processWriteInConsoleAdministrator(QString, bool))); // импорт в консоль
 
@@ -975,7 +975,7 @@ void DbSqlExport::import80020()
 					}
 				}
 
-				if (iDlString.length() > 150)
+				if (iDlString.length() > 300)
 				{
 					iDlString = "";
 					qDebug() << "Incorrect length for ID in row #" << row << ". Id will equal void.";
@@ -1017,7 +1017,7 @@ void DbSqlExport::import80020()
 		if (importBool80020)
 			importClassBirth80020();
 		else
-			importTreeObjectBirth();
+			importTreeObjectBirth(countColsDonor);
 	}
 	else
 	{
@@ -1132,7 +1132,7 @@ void DbSqlExport::processWriteInDb(QString any)
 }
 
 
-void DbSqlExport::importTreeObjectBirth()
+void DbSqlExport::importTreeObjectBirth(int countColls)
 {
 	QSqlQuery query;
 	QString queryString;
@@ -1307,6 +1307,7 @@ void DbSqlExport::importTreeObjectBirth()
 	temporaryTreeWidgetPtr->setCurrentItem(nullptr);
 
 	ui.generalProgressBar->hide();
+	importTreeCLass->setCountColls(countColls);
 	importTreeCLass->clearTextEdit();
 	importTreeCLass->show();
 }
@@ -1331,7 +1332,7 @@ void DbSqlExport::recursionSorting(QTreeWidgetItem* some)
 	}
 }
 
-void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
+void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny, int countColls)
 {
 	importTreeCLass->clearTextEdit();
 
@@ -1382,8 +1383,10 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 
 	importTreeCLass->printMessage("Count of import object was = " + QString::number(bufferForSerialIdOrGuid.length()) + ". Object imported into: " + nameTypeObject);
 
-	if (idAny == QString::number(2)) // 2 (Структурное подразделение)  для цепочки из 6 объектов где РАЙОН / Подстанция / РУ / СШ / ФИДЕР / СЧЁТЧИК
+	if (idAny == QString::number(2) && countColls == 6) // 2 (Структурное подразделение)  для цепочки из 6 объектов где РАЙОН / Подстанция / РУ / СШ / ФИДЕР / СЧЁТЧИК
 	{
+		//qDebug() << "countColls = " << countColls; /////////////////
+
 		for (auto& val : bufferZoneObject)
 		{
 			if (counterOfIterations > bufferZoneObject.length())
@@ -1407,9 +1410,9 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 			if (query.isNull(0)) // запись согласно запросу не найдена
 			{
 				std::cout << "\nZONE: " << QString(val.second).toStdString() << " IS CREATE";
-				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.second + "', " + any + ", 151)";
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.second + "', " + any + ", 151)"; // 141 - Населенный пункт / 151 - Район
 				query.exec(queryString);
-				queryString = "select ID_Point from Points where PointName = '" + val.second + "' and ID_Parent = " + any + " AND Point_Type = 151";
+				queryString = "select ID_Point from Points where PointName = '" + val.second + "' and ID_Parent = " + any + " AND Point_Type = 141";
 				query.exec(queryString);
 				query.next();
 				zoneId = query.value(0).toInt();
@@ -1491,7 +1494,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 				houseId = query.value(0).toInt();
 			}
 
-			std::cout << "\nCheck FIDER: " << QString(bufferForSerialIdOrGuid[counterOfIterations].first).toStdString() << " - (parent) -  " << QString(QString::number(houseId)).toStdString();
+			std::cout << "\nCheck FIDER: " << QString(bufferForSerialIdOrGuid[counterOfIterations].second).toStdString() << " - (parent) -  " << QString(QString::number(houseId)).toStdString();
 
 			queryString = "select ID_Point from Points where PointName = '" + bufferForSerialIdOrGuid[counterOfIterations].second + "' and ID_Parent = " + QString::number(houseId);
 			query.exec(queryString);
@@ -1499,7 +1502,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 
 			if (!query.isNull(0)) // запись согласно запросу найдена
 			{
-				std::cout << "\nFIDER: " << QString(bufferForSerialIdOrGuid[counterOfIterations].first).toStdString() << " IS CHECKED";
+				std::cout << "\nFIDER: " << QString(bufferForSerialIdOrGuid[counterOfIterations].second).toStdString() << " IS CHECKED";
 
 				idObjectWasFind = query.value(0).toInt();
 				queryString = "update Points set ID_Parent = " + QString::number(idObjectWasFind) + " where PointName like '%" + bufferForSerialIdOrGuid[counterOfIterations].first + "%'";
@@ -1512,9 +1515,9 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 			}
 			else
 			{
-				std::cout << "\nFIDER: " << QString(bufferForSerialIdOrGuid[counterOfIterations].first).toStdString() + " IS CREATE";
+				std::cout << "\nFIDER: " << QString(bufferForSerialIdOrGuid[counterOfIterations].second).toStdString() + " IS CREATE";
 
-				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 10)";
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 10)"; // 145 - помещение 10 - фидер
 				query.exec(queryString);
 				createRoom++;
 
@@ -1545,8 +1548,10 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 		}
 	}
 
-	if (idAny == QString::number(147)) // 147 (РЭС) - для цепочки из 5-и ообъектов где Район / Улица / Дом / Помещение
+	if (idAny == QString::number(147) || (idAny == QString::number(2) && countColls == 5)) // 147 (РЭС) - для цепочки из 5-и ообъектов где Район / Улица / Дом / Помещение
 	{
+		//qDebug() << "countColls = " << countColls; /////////////////
+
 		for (auto& val : bufferZoneObject)
 		{
 			if (counterOfIterations > bufferZoneObject.length())
@@ -1568,9 +1573,9 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 
 			if (query.isNull(0)) // запись согласно запросу не найдена
 			{
-				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.first + "', " + any + ", 151)";
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.first + "', " + any + ", 141)"; // 141 - Населенный пункт / 151 - Район
 				query.exec(queryString);
-				queryString = "select ID_Point from Points where PointName = '" + val.first + "' and ID_Parent = " + any + " AND Point_Type = 151";
+				queryString = "select ID_Point from Points where PointName = '" + val.first + "' and ID_Parent = " + any + " AND Point_Type = 141";
 				query.exec(queryString);
 				query.next();
 				objectId = query.value(0).toInt();
@@ -1589,7 +1594,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 			{
 				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferHouseStreet[counterOfIterations].second + "', " + QString::number(objectId) + ", 143)";
 				query.exec(queryString);
-				queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].second + "' and ID_Parent = " + any;
+				queryString = "select ID_Point from Points where PointName = '" + bufferHouseStreet[counterOfIterations].second + "' and ID_Parent = " + QString::number(objectId);
 				query.exec(queryString);
 				query.next();
 				streetId = query.value(0).toInt();
@@ -1636,7 +1641,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny)
 			}
 			else
 			{
-				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 145)"; // 145 - помещение 10 - фидер
+				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + bufferForSerialIdOrGuid[counterOfIterations].second + "', " + QString::number(houseId) + ", 10)"; // 145 - помещение 10 - фидер
 				query.exec(queryString);
 				createRoom++;
 

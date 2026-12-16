@@ -38,7 +38,7 @@ public:
     void import80020();
     void importClassBirth80020();
 
-    void importTreeObjectBirth();
+    void importTreeObjectBirth(int countColls);
     void recursionSorting(QTreeWidgetItem* some);
     void startGenerateWithQCouncurent();
 
@@ -59,7 +59,7 @@ private slots:
     void timerUpdate();
     void MessegeAboutReconnectDb(QString);
     void processWriteInDb(QString any);
-    void processWriteInDbTreeObject(QString any, QString idAny);
+    void processWriteInDbTreeObject(QString any, QString idAny, int countColls);
     void processWriteReferenceInDb(QString any, QString idAny);
     void statusBarRefreshAfterSignal(QString any);
     void importConsoleAdministratorFunc();

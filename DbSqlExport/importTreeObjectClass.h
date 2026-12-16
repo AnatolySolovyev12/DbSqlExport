@@ -19,13 +19,16 @@ public:
 	void printMessage(QString any);
 	void clearTextEdit();
 	void generateSignalForImportReference();
+	void setCountColls(int count);
+	int getCountColls();
 
 signals:
-	void status(const QString&, const QString&);
+	void status(const QString&, const QString&, int);
 signals:
 	void importReferenceSignal(const QString&, const QString&);
 
 private:
 	Ui::importTreeObjectClassClass ui;
+	int countColls = 0;
 };
 
