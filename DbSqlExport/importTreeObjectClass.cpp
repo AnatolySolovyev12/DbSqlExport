@@ -37,7 +37,7 @@ void importTreeObjectClass::generateSignalForImport()
 {
 	if (ui.treeWidget->currentItem() == nullptr) return;
 
-	if (ui.treeWidget->currentItem()->text(2) == "144" || ui.treeWidget->currentItem()->text(2) == "143" || ui.treeWidget->currentItem()->text(2) == "141" || ui.treeWidget->currentItem()->text(2) == "2" || ui.treeWidget->currentItem()->text(2) == "147")
+	if (ui.treeWidget->currentItem()->text(2) == "144" || ui.treeWidget->currentItem()->text(2) == "143" || ui.treeWidget->currentItem()->text(2) == "141" || ui.treeWidget->currentItem()->text(2) == "2" || ui.treeWidget->currentItem()->text(2) == "147" || ui.treeWidget->currentItem()->text(2) == "151")
 	{
 		emit status(ui.treeWidget->currentItem()->text(1), ui.treeWidget->currentItem()->text(2), getCountColls());
 		ui.importButton->hide();

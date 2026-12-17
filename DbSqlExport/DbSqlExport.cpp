@@ -1383,7 +1383,7 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny, int cou
 
 	importTreeCLass->printMessage("Count of import object was = " + QString::number(bufferForSerialIdOrGuid.length()) + ". Object imported into: " + nameTypeObject);
 
-	if (idAny == QString::number(2) && countColls == 6) // 2 (Структурное подразделение)  для цепочки из 6 объектов где РАЙОН / Подстанция / РУ / СШ / ФИДЕР / СЧЁТЧИК
+	if ((idAny == QString::number(2) && countColls >= 6) || (idAny == QString::number(151) && countColls >= 6)) // 2 (Структурное подразделение)  для цепочки из 6 объектов где РАЙОН / Подстанция / РУ / СШ / ФИДЕР / СЧЁТЧИК
 	{
 		//qDebug() << "countColls = " << countColls; /////////////////
 
@@ -1392,13 +1392,13 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny, int cou
 			if (counterOfIterations > bufferZoneObject.length())
 			{
 				qDebug() << "Error: counterOfIterations > bufferZoneObject.length()";
-				
+
 				temporaryProgressBarPtr.data()->hide();
 				counterOfIterations = 0;
 				bufferForSerialIdOrGuid.clear();
 				bufferHouseStreet.clear();
 				bufferZoneObject.clear();
-				
+
 				return;
 			}
 			std::cout << "\nCheck ZONE: " << QString(val.second).toStdString() << " - (parent) -  " << QString(any).toStdString();
@@ -1410,9 +1410,18 @@ void DbSqlExport::processWriteInDbTreeObject(QString any, QString idAny, int cou
 			if (query.isNull(0)) // запись согласно запросу не найдена
 			{
 				std::cout << "\nZONE: " << QString(val.second).toStdString() << " IS CREATE";
-				queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.second + "', " + any + ", 151)"; // 141 - Населенный пункт / 151 - Район
+
+				if (idAny == QString::number(2))
+					queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.second + "', " + any + ", 151)"; // 141 - Населенный пункт / 151 - Район
+				else
+					queryString = "insert into Points(PointName, ID_Parent, Point_Type) values('" + val.second + "', " + any + ", 141)"; // 141 - Населенный пункт / 151 - Район
 				query.exec(queryString);
-				queryString = "select ID_Point from Points where PointName = '" + val.second + "' and ID_Parent = " + any + " AND Point_Type = 141";
+
+				if (idAny == QString::number(2))
+					queryString = "select ID_Point from Points where PointName = '" + val.second + "' and ID_Parent = " + any + " AND Point_Type = 151";
+				else
+					queryString = "select ID_Point from Points where PointName = '" + val.second + "' and ID_Parent = " + any + " AND Point_Type = 141";
+
 				query.exec(queryString);
 				query.next();
 				zoneId = query.value(0).toInt();
