@@ -2431,7 +2431,7 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			qDebug() << "GUID:" << guidRandom;
 		}
 
-		if (any != "МАЯК-301АРТ" && any != "ПСЧ-3АРТ.09")
+		if (any != "МАЯК-301АРТ" && any != "ПСЧ-3АРТ.09" && any != "ПСЧ-3АРТ.07(Д)")
 		{
 			qDebug() << "\n" << "Add data in Channels_Main table A-" << "\n";
 
@@ -2466,13 +2466,11 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
 			}
 		}
 
-		if (any != "ПСЧ-3АРТ.07(Д)")
-		{
-			qDebug() << "\n" << "Add data in Channels_Main table R+" << "\n";
+		qDebug() << "\n" << "Add data in Channels_Main table R+" << "\n";
 
-			guidRandom = RandomGenerateID(); //R+
+		guidRandom = RandomGenerateID(); //R+
 
-			query.prepare(R"(INSERT INTO Channels_Main
+		query.prepare(R"(INSERT INTO Channels_Main
 		(ID_USPD, Name, TypeChan, NumChan,
 			NeedShort, NeedMain, NeedDay, NeedMonth,
 			NeedYear, NeedCurrent, NeedEvents,
@@ -2484,34 +2482,34 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
                 1, 1, 0,
 				143, 64, :guid, 30, 95)
 )");
-			query.bindValue(":guid", guidRandom);
+		query.bindValue(":guid", guidRandom);
 
-			if (any == "МИР С-03" || any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.09")
-				query.bindValue(":needDay", 0);
-			else
-				query.bindValue(":needDay", 4);
+		if (any == "МИР С-03" || any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.09" || any == "ПСЧ-3АРТ.07(Д)")
+			query.bindValue(":needDay", 0);
+		else
+			query.bindValue(":needDay", 4);
 
-			if (any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.09")
-				query.bindValue(":numChan", 2);
-			else
-				query.bindValue(":numChan", 3);
+		if (any == "МАЯК-301АРТ" || any == "ПСЧ-3АРТ.09" || any == "ПСЧ-3АРТ.07(Д)")
+			query.bindValue(":numChan", 2);
+		else
+			query.bindValue(":numChan", 3);
 
-			if (!query.exec())
-			{
-				qDebug() << "R+ failed";
-				qDebug() << query.lastError().databaseText();
-				qDebug() << query.lastError().driverText();
-				qDebug() << query.lastError().nativeErrorCode();
-				qDebug() << "GUID:" << guidRandom;
-			}
+		if (!query.exec())
+		{
+			qDebug() << "R+ failed";
+			qDebug() << query.lastError().databaseText();
+			qDebug() << query.lastError().driverText();
+			qDebug() << query.lastError().nativeErrorCode();
+			qDebug() << "GUID:" << guidRandom;
+		}
 
-			if (any != "МАЯК-301АРТ" && any != "ПСЧ-3АРТ.09")
-			{
-				qDebug() << "\n" << "Add data in Channels_Main table R-" << "\n";
+		if (any != "МАЯК-301АРТ" && any != "ПСЧ-3АРТ.09" && any != "ПСЧ-3АРТ.07(Д)")
+		{
+			qDebug() << "\n" << "Add data in Channels_Main table R-" << "\n";
 
-				guidRandom = RandomGenerateID(); //R-
+			guidRandom = RandomGenerateID(); //R-
 
-				query.prepare(R"(INSERT INTO Channels_Main
+			query.prepare(R"(INSERT INTO Channels_Main
 		(ID_USPD, Name, TypeChan, NumChan,
 			NeedShort, NeedMain, NeedDay, NeedMonth,
 			NeedYear, NeedCurrent, NeedEvents,
@@ -2523,21 +2521,20 @@ void DbSqlExport::processWriteInConsoleAdministrator(QString any, bool boolCSD)
                 1, 1, 0, 
                 143, 64, :guid, 30, 95)
 )");
-				query.bindValue(":guid", guidRandom);
+			query.bindValue(":guid", guidRandom);
 
-				if (any == "МИР С-03")
-					query.bindValue(":needDay", 0);
-				else
-					query.bindValue(":needDay", 4);
+			if (any == "МИР С-03")
+				query.bindValue(":needDay", 0);
+			else
+				query.bindValue(":needDay", 4);
 
-				if (!query.exec())
-				{
-					qDebug() << "R- failed";
-					qDebug() << query.lastError().databaseText();
-					qDebug() << query.lastError().driverText();
-					qDebug() << query.lastError().nativeErrorCode();
-					qDebug() << "GUID:" << guidRandom;
-				}
+			if (!query.exec())
+			{
+				qDebug() << "R- failed";
+				qDebug() << query.lastError().databaseText();
+				qDebug() << query.lastError().driverText();
+				qDebug() << query.lastError().nativeErrorCode();
+				qDebug() << "GUID:" << guidRandom;
 			}
 		}
 
